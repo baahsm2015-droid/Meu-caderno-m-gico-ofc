@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Meu Caderno Mágico</title>
+  <meta name="theme-color" content="#5b327a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Caderno Mágico" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg-desk: #efe9f4;
+      --toolbar-bg: #ffffff;
+      --primary: #6b3fa0;
+      --primary-light: #f3ebfc;
+      --gold: #d4af37;
+      --text-main: #2d2238;
+      --border: #dfd4ea;
+      --shadow: 0 12px 32px rgba(45, 22, 68, 0.16);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #f7f2fc, #e4d9ef);
+      color: var(--text-main);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--toolbar-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--primary);
+    }
+    .brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    button, select, input[type="color"] {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    button:hover { background: var(--primary-light); border-color: var(--primary); }
+    button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.btn-primary {
+      background: linear-gradient(135deg, #6b3fa0, #8c52cc);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+    }
+    button.btn-install {
+      background: linear-gradient(135deg, #d4af37, #b8891e);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      display: none;
+    }
+
+    /* Secondary Formatting Bar */
+    .subbar {
+      background: #faf7fd;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      z-index: 25;
+    }
+    .divider-v { width: 1px; height: 22px; background: var(--border); flex-shrink: 0; }
+
+    /* Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Bookshelf Drawer */
+    .sidebar {
+      width: 250px;
+      background: #fff;
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      transition: transform 0.25s ease;
+      z-index: 20;
+    }
+    .sidebar.collapsed { display: none; }
+    .nb-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fcfaff;
+    }
+    .nb-card.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      font-weight: 600;
+    }
+
+    /* Desk & Notebook Stage */
+    .desk {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: auto;
+      position: relative;
+    }
+
+    .notebook-wrapper {
+      display: flex;
+      align-items: stretch;
+      position: relative;
+      max-width: 100%;
+    }
+
+    /* Physical Spiral Rings */
+    .spiral-spine {
+      width: 28px;
+      background: linear-gradient(90deg, #d7cde2, #f5f0fa 55%, #cfc2dd);
+      border-radius: 14px 0 0 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      align-items: center;
+      padding: 16px 0;
+      box-shadow: -4px 6px 16px rgba(0,0,0,0.12);
+      z-index: 5;
+    }
+    .ring {
+      width: 34px;
+      height: 10px;
+      margin-left: -8px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #fff6d6, #c9a236 60%, #7d6014);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.35);
+    }
+
+    /* Sheet / Cover Canvas */
+    .sheet {
+      width: 720px;
+      max-width: calc(100vw - 85px);
+      height: 820px;
+      max-height: calc(100dvh - 155px);
+      background: #fff;
+      border-radius: 0 18px 18px 0;
+      box-shadow: var(--shadow), inset 0 0 0 1px rgba(0,0,0,0.05);
+      position: relative;
+      overflow: hidden;
+      transition: background 0.25s ease;
+    }
+
+    /* Sheet Themes */
+    .theme-lined {
+      background-color: #fffdf9;
+      background-image:
+        linear-gradient(90deg, transparent 58px, #f29cb8 58px, #f29cb8 60px, transparent 60px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, #d7e3f4 31px, #d7e3f4 32px);
+    }
+    .theme-dotted {
+      background-color: #fffefc;
+      background-image: radial-gradient(#bca8d4 1.3px, transparent 1.3px);
+      background-size: 24px 24px;
+    }
+    .theme-grid {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, #e5dcf0 1px, transparent 1px),
+        linear-gradient(to bottom, #e5dcf0 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .theme-blank {
+      background: #fffdf9;
+    }
+    .theme-cornell {
+      background-color: #fffef9;
+      background-image:
+        linear-gradient(to bottom, transparent 88px, #8c6bb1 88px, #8c6bb1 90px, transparent 90px),
+        linear-gradient(90deg, transparent 180px, #8c6bb1 180px, #8c6bb1 182px, transparent 182px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, #e3daf0 31px, #e3daf0 32px);
+    }
+    .theme-mickey {
+      background-color: #fff9f9;
+      background-image:
+        radial-gradient(circle at 36px 36px, #1f1f1f 15px, transparent 16px),
+        radial-gradient(circle at 21px 20px, #1f1f1f 9px, transparent 10px),
+        radial-gradient(circle at 51px 20px, #1f1f1f 9px, transparent 10px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, #ffd6d6 31px, #ffd6d6 32px);
+      border-top: 16px solid #e62e2d;
+      border-bottom: 16px solid #1f1f1f;
+    }
+    .theme-minnie {
+      background-color: #fff5f9;
+      background-image:
+        radial-gradient(#ff9ec4 3px, transparent 3.5px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, #ffcce0 31px, #ffcce0 32px);
+      background-size: 48px 48px, 100% 32px;
+      border: 10px solid #ff5c97;
+    }
+    .theme-harry {
+      background: linear-gradient(180deg, #f6ebd4 0%, #efe0be 100%);
+      background-image:
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(122, 82, 48, 0.24) 31px, rgba(122, 82, 48, 0.24) 32px),
+        linear-gradient(180deg, #f6ebd4 0%, #eedbb5 100%);
+      border: 12px double #740001;
+      box-shadow: inset 0 0 45px rgba(139, 90, 43, 0.25);
+    }
+    .theme-lavender {
+      background: linear-gradient(135deg, #fbf7ff 0%, #f1e6ff 100%);
+      background-image:
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(155, 114, 207, 0.25) 31px, rgba(155, 114, 207, 0.25) 32px);
+      border: 8px solid #c7a4f2;
+    }
+    .theme-kawaii {
+      background-color: #fff8fc;
+      background-image:
+        radial-gradient(circle at 20px 20px, #ffd1e8 4px, transparent 5px),
+        radial-gradient(circle at 44px 44px, #d1f2ff 4px, transparent 5px);
+      background-size: 64px 64px;
+      border: 10px dashed #ffb3d9;
+    }
+
+    /* Decorative Header & Watermark inside Sheet */
+    .sheet-header {
+      padding: 16px 24px 6px 72px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed rgba(107, 63, 160, 0.25);
+      user-select: none;
+    }
+    .sheet-title-input {
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      font-weight: 700;
+      color: inherit;
+      width: 65%;
+      outline: none;
+    }
+    .sheet-date-input {
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      text-align: right;
+      color: #6e5c80;
+      outline: none;
+    }
+    .theme-badge {
+      position: absolute;
+      bottom: 14px;
+      right: 18px;
+      font-size: 28px;
+      opacity: 0.75;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Text Editor Layer */
+    .editor-area {
+      position: absolute;
+      top: 62px;
+      left: 72px;
+      right: 24px;
+      bottom: 24px;
+      outline: none;
+      font-size: 18px;
+      line-height: 32px;
+      overflow-y: auto;
+      z-index: 2;
+      word-wrap: break-word;
+    }
+
+    /* Drawing Canvas Layer */
+    #drawCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+      touch-action: none;
+    }
+    #drawCanvas.drawing-active {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    /* Floating Stickers, Post-its & Images */
+    .floating-item {
+      position: absolute;
+      z-index: 6;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .floating-item:active { cursor: grabbing; }
+    .floating-item .del-item {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e63946;
+      color: #fff;
+      border: none;
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .floating-item:hover .del-item,
+    .floating-item.selected .del-item {
+      display: flex;
+    }
+
+    /* Post-it Shapes */
+    .postit {
+      width: 155px;
+      min-height: 145px;
+      padding: 18px 14px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: #2b2135;
+    }
+    .postit-content {
+      width: 100%;
+      outline: none;
+      cursor: text;
+    }
+    .shape-square { border-radius: 4px 4px 22px 4px; }
+    .shape-round { border-radius: 50%; width: 155px; height: 155px; padding: 24px; }
+    .shape-cloud {
+      border-radius: 48% 52% 44% 56% / 56% 46% 54% 44%;
+      width: 175px;
+      height: 135px;
+    }
+    .shape-tag {
+      clip-path: polygon(0% 15%, 78% 15%, 100% 50%, 78% 85%, 0% 85%);
+      width: 185px;
+      height: 120px;
+      padding-right: 32px;
+    }
+    .shape-heart {
+      clip-path: path('M 77 140 C 77 140 10 95 10 48 C 10 22 30 6 52 6 C 65 6 73 14 77 22 C 81 14 89 6 102 6 C 124 6 144 22 144 48 C 144 95 77 140 77 140 Z');
+      width: 154px;
+      height: 146px;
+      padding: 28px 22px 36px;
+    }
+    .shape-star {
+      clip-path: polygon(50% 0%, 63% 34%, 98% 36%, 71% 58%, 80% 93%, 50% 73%, 20% 93%, 29% 58%, 2% 36%, 37% 34%);
+      width: 175px;
+      height: 175px;
+      padding: 42px 32px;
+    }
+
+    /* Polaroid Photo */
+    .polaroid {
+      background: #fff;
+      padding: 10px 10px 26px 10px;
+      border-radius: 6px;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.2);
+      width: 180px;
+    }
+    .polaroid img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+    }
+
+    /* Cover View */
+    .cover-view {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      text-align: center;
+      color: #fff;
+      background: linear-gradient(145deg, #4b2373, #874cc4);
+    }
+    .cover-view.visible { display: flex; }
+    .cover-frame {
+      border: 3px solid rgba(255, 223, 130, 0.75);
+      border-radius: 20px;
+      padding: 36px 28px;
+      width: 82%;
+      max-width: 440px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(4px);
+    }
+    .cover-icon {
+      width: 110px;
+      height: 110px;
+      border-radius: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+
+    /* Divider Tabs on Right */
+    .divider-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 24px;
+      margin-left: -4px;
+      z-index: 3;
+    }
+    .tab-pill {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      padding: 14px 8px;
+      border-radius: 0 12px 12px 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 3px 4px 10px rgba(0,0,0,0.12);
+      border: none;
+    }
+
+    /* Modals / Popovers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 12, 38, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      max-height: 85dvh;
+      overflow-y: auto;
+    }
+    .grid-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .option-tile {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .option-tile:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+    .sticker-btn {
+      font-size: 28px;
+      padding: 8px;
+      justify-content: center;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { position: absolute; left: 0; top: 0; bottom: 0; box-shadow: var(--shadow); }
+      .sheet { max-width: calc(100vw - 64px); }
+      .editor-area { left: 48px; }
+      .sheet-header { padding-left: 48px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="./icons/icon-192.png" alt="Borboleta" />
+      <span>Meu Caderno Mágico</span>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="toggleShelfBtn" title="Estante de Cadernos">📚 Cadernos</button>
+      <button id="toggleCoverBtn" title="Ver Capa / Folha">📕 Capa</button>
+      <button id="openThemesBtn" title="Temas de Folhas">🎨 Folhas</button>
+      <button id="openPostitBtn" title="Colar Post-it">🗒️ Post-it</button>
+      <button id="openStickerBtn" title="Adesivos e Símbolos">🦋 Adesivos</button>
+      <button id="addPhotoBtn" title="Adicionar Foto">🖼️ Foto</button>
+      <input type="file" id="photoInput" accept="image/*" hidden />
+    </div>
+
+    <div class="toolbar-group">
+      <button id="installAppBtn" class="btn-install">📲 Instalar App</button>
+      <button id="shareBtn" class="btn-primary">📤 Compartilhar</button>
+    </div>
+  </header>
+
+  <!-- FORMATTING & STYLUS SUBBAR -->
+  <div class="subbar">
+    <select id="fontFamilySelect" title="Fonte">
+      <option value="'Segoe UI', sans-serif">Padrão Moderna</option>
+      <option value="'Georgia', serif">Clássica Editorial</option>
+      <option value="'Comic Sans MS', cursive">Manuscrita Leve</option>
+      <option value="'Courier New', monospace">Máquina de Escrever</option>
+    </select>
+    <button id="addFontBtn" title="Importar fonte .ttf / .otf">+ Fonte</button>
+    <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" hidden />
+
+    <select id="fontSizeSelect" title="Tamanho da Fonte">
+      <option value="14px">14</option>
+      <option value="16px">16</option>
+      <option value="18px" selected>18</option>
+      <option value="22px">22</option>
+      <option value="26px">26</option>
+      <option value="32px">32</option>
+    </select>
+
+    <input type="color" id="textColorPicker" value="#2d2238" title="Cor do Texto" />
+    <button onclick="document.execCommand('bold')"><b>N</b></button>
+    <button onclick="document.execCommand('italic')"><i>I</i></button>
+    <button onclick="document.execCommand('underline')"><u>S</u></button>
+
+    <div class="divider-v"></div>
+
+    <button id="modeTextBtn" class="active">⌨️ Texto</button>
+    <button id="modePenBtn">🖊️ Caneta</button>
+    <button id="modeHighlighterBtn">🖍️ Marca-texto</button>
+    <button id="modeEraserBtn">🧽 Borracha</button>
+    <input type="color" id="penColorPicker" value="#6b3fa0" title="Cor da Caneta" />
+    <button id="clearInkBtn" title="Limpar Rabiscos">🗑️ Limpar Traços</button>
+
+    <div class="divider-v"></div>
+    <button id="prevPageBtn">◀ Pág</button>
+    <span id="pageIndicator" style="font-size:13px;font-weight:600;">1 / 1</span>
+    <button id="nextPageBtn">Pág ▶</button>
+    <button id="newPageBtn">+ Nova Folha</button>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <!-- BOOKSHELF SIDEBAR -->
+    <aside class="sidebar collapsed" id="sidebar">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Meus Cadernos</strong>
+        <button id="newNotebookBtn">+ Novo</button>
+      </div>
+      <div id="notebookList"></div>
+      <hr style="width:100%;border:0;border-top:1px solid var(--border);" />
+      <div style="font-size:12px;color:#6e5c80;">
+        <strong>Backup Offline</strong><br/>
+        Salve ou restaure todos os seus cadernos em arquivo JSON.
+      </div>
+      <button id="exportBackupBtn">💾 Exportar Backup</button>
+      <button id="importBackupBtn">📂 Restaurar Backup</button>
+      <input type="file" id="backupFileInput" accept=".json" hidden />
+    </aside>
+
+    <!-- DESK AREA -->
+    <main class="desk">
+      <div class="notebook-wrapper">
+        <!-- Spiral Binding -->
+        <div class="spiral-spine" id="spiralSpine"></div>
+
+        <!-- Physical Sheet -->
+        <div class="sheet theme-lavender" id="sheetContainer">
+          <!-- Cover Overlay -->
+          <div class="cover-view" id="coverView">
+            <div class="cover-frame">
+              <img src="./icons/icon-512.png" alt="Capa Borboleta" class="cover-icon" />
+              <input id="coverTitleInput" value="Meu Caderno Mágico" style="background:transparent;border:none;border-bottom:2px solid rgba(255,255,255,0.5);color:#fff;font-size:24px;font-weight:700;text-align:center;width:100%;outline:none;margin-bottom:12px;" />
+              <p style="font-size:13px;opacity:0.9;margin:0 0 18px;">Toque abaixo para abrir as folhas</p>
+              <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:16px;">
+                <label style="font-size:12px;">Cor da Capa:</label>
+                <input type="color" id="coverColorPicker" value="#5b327a" />
+              </div>
+              <button id="openNotebookBtn" class="btn-primary" style="padding:10px 22px;font-size:15px;">Abrir Caderno ✨</button>
+            </div>
+          </div>
+
+          <!-- Sheet Header -->
+          <div class="sheet-header">
+            <input type="text" class="sheet-title-input" id="pageTitleInput" placeholder="Título da página..." />
+            <input type="text" class="sheet-date-input" id="pageDateInput" placeholder="Data..." />
+          </div>
+
+          <!-- Editable Text Area -->
+          <div class="editor-area" id="editorArea" contenteditable="true"></div>
+
+          <!-- Stylus Drawing Canvas -->
+          <canvas id="drawCanvas"></canvas>
+
+          <!-- Floating Elements Layer -->
+          <div id="itemsLayer"></div>
+
+          <!-- Decorative Theme Corner Badge -->
+          <div class="theme-badge" id="themeBadge">🦋</div>
+        </div>
+
+        <!-- Divider Tabs -->
+        <div class="divider-tabs" id="dividerTabs"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: FOLHAS DECORADAS -->
+  <div class="modal-backdrop" id="themesModal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">Escolha o Estilo da Folha</h3>
+        <button onclick="closeModal('themesModal')">✕</button>
+      </div>
+      <div class="grid-options" id="themeOptionsGrid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: POST-ITS -->
+  <div class="modal-backdrop" id="postitModal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">Adicionar Post-it</h3>
+        <button onclick="closeModal('postitModal')">✕</button>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;">
+        <label>Cor do Post-it:</label>
+        <input type="color" id="postitColorPicker" value="#fff3a8" />
+      </div>
+      <div class="grid-options">
+        <div class="option-tile" onclick="addPostit('shape-square')">🟨 Quadrado</div>
+        <div class="option-tile" onclick="addPostit('shape-heart')">💖 Coração</div>
+        <div class="option-tile" onclick="addPostit('shape-cloud')">☁️ Nuvem</div>
+        <div class="option-tile" onclick="addPostit('shape-star')">⭐ Estrela</div>
+        <div class="option-tile" onclick="addPostit('shape-round')">🟣 Redondo</div>
+        <div class="option-tile" onclick="addPostit('shape-tag')">🏷️ Etiqueta</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADESIVOS E SÍMBOLOS -->
+  <div class="modal-backdrop" id="stickersModal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">Adesivos & Símbolos</h3>
+        <button onclick="closeModal('stickersModal')">✕</button>
+      </div>
+      <div class="grid-options" id="stickersGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    // Register Service Worker for Offline GitHub Pages PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // PWA Install Prompt
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installAppBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-flex';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+
+    // Generate Spiral Rings
+    const spine = document.getElementById('spiralSpine');
+    for (let i = 0; i < 18; i++) {
+      const r = document.createElement('div');
+      r.className = 'ring';
+      spine.appendChild(r);
+    }
+
+    // Themes Catalog
+    const THEMES = [
+      { id: 'theme-lavender', name: 'Borboletas & Lavanda', badge: '🦋✨' },
+      { id: 'theme-lined', name: 'Pautada Clássica', badge: '📝' },
+      { id: 'theme-dotted', name: 'Pontilhada Bullet', badge: '🌸' },
+      { id: 'theme-grid', name: 'Quadriculada', badge: '📐' },
+      { id: 'theme-cornell', name: 'Método Cornell', badge: '🎓' },
+      { id: 'theme-blank', name: 'Folha Lisa', badge: '🤍' },
+      { id: 'theme-mickey', name: 'Clássico Ratinho', badge: '🐭❤️' },
+      { id: 'theme-minnie', name: 'Ratinha Poá Rosa', badge: '🎀💕' },
+      { id: 'theme-harry', name: 'Mundo Mágico', badge: '⚡🦉🪄' },
+      { id: 'theme-kawaii', name: 'Kawaii Pastel', badge: '🍓🌈' }
+    ];
+
+    const STICKERS = [
+      '🦋','✨','🌸','💖','⭐','🎀','👑','🌙','☀️','🌈',
+      '🍓','☕','📚','🖊️','📌','📎','💡','🎯','✅','❤️',
+      '🐭','🪄','🦉','⚡','🏰','🔮','🍀','🌷','🎶','💫'
+    ];
+
+    // State Management
+    const STORAGE_KEY = 'meu_caderno_magico_v1';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      activeNotebookId: 'nb-1',
+      customFonts: [],
+      notebooks: [
+        {
+          id: 'nb-1',
+          title: 'Meu Caderno Mágico',
+          coverColor: '#5b327a',
+          activePageIndex: 0,
+          pages: [
+            {
+              title: 'Minhas Anotações',
+              date: new Date().toLocaleDateString('pt-BR'),
+              theme: 'theme-lavender',
+              html: 'Bem-vinda ao seu caderno digital offline! ✨<br>Você pode escrever aqui, colar post-its, adicionar fontes e desenhar com a caneta.',
+              drawing: '',
+              items: []
+            }
+          ]
+        }
+      ]
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getActiveNotebook() {
+      return state.notebooks.find(n => n.id === state.activeNotebookId) || state.notebooks[0];
+    }
+
+    function getActivePage() {
+      const nb = getActiveNotebook();
+      return nb.pages[nb.activePageIndex] || nb.pages[0];
+    }
+
+    // Load saved custom fonts
+    async function restoreCustomFonts() {
+      const select = document.getElementById('fontFamilySelect');
+      for (const f of state.customFonts) {
+        try {
+          const face = new FontFace(f.name, `url(${f.dataUrl})`);
+          await face.load();
+          document.fonts.add(face);
+          const opt = document.createElement('option');
+          opt.value = `'${f.name}', sans-serif`;
+          opt.textContent = f.name;
+          select.appendChild(opt);
+        } catch (e) {}
+      }
+    }
+
+    // Render UI
+    const editorArea = document.getElementById('editorArea');
+    const sheetContainer = document.getElementById('sheetContainer');
+    const itemsLayer = document.getElementById('itemsLayer');
+    const drawCanvas = document.getElementById('drawCanvas');
+    const ctx = drawCanvas.getContext('2d');
+
+    function resizeCanvas() {
+      const rect = sheetContainer.getBoundingClientRect();
+      drawCanvas.width = rect.width;
+      drawCanvas.height = rect.height;
+      redrawStoredInk();
+    }
+
+    function redrawStoredInk() {
+      ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      const page = getActivePage();
+      if (page.drawing) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+        img.src = page.drawing;
+      }
+    }
+
+    function renderAll() {
+      const nb = getActiveNotebook();
+      const page = getActivePage();
+
+      // Cover
+      document.getElementById('coverTitleInput').value = nb.title;
+      document.getElementById('coverColorPicker').value = nb.coverColor;
+      document.getElementById('coverView').style.background = `linear-gradient(145deg, ${nb.coverColor}, #2d1644)`;
+
+      // Sheet Theme
+      sheetContainer.className = 'sheet ' + (page.theme || 'theme-lavender');
+      const themeObj = THEMES.find(t => t.id === page.theme) || THEMES[0];
+      document.getElementById('themeBadge').textContent = themeObj.badge;
+
+      // Header & Editor
+      document.getElementById('pageTitleInput').value = page.title || '';
+      document.getElementById('pageDateInput').value = page.date || '';
+      editorArea.innerHTML = page.html || '';
+
+      // Page Indicator
+      document.getElementById('pageIndicator').textContent = `${nb.activePageIndex + 1} / ${nb.pages.length}`;
+
+      // Divider Tabs
+      const tabsEl = document.getElementById('dividerTabs');
+      tabsEl.innerHTML = '';
+      const tabColors = ['#8c52cc', '#d45d97', '#4a90d9', '#e09f3e', '#43aa8b'];
+      nb.pages.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'tab-pill';
+        btn.style.background = tabColors[idx % tabColors.length];
+        btn.textContent = (p.title || `Pág ${idx + 1}`).slice(0, 12);
+        btn.onclick = () => {
+          saveCurrentPageContent();
+          nb.activePageIndex = idx;
+          saveState();
+          renderAll();
+        };
+        tabsEl.appendChild(btn);
+      });
+
+      // Render Floating Items
+      renderItems();
+      renderNotebookList();
+      resizeCanvas();
+    }
+
+    function renderNotebookList() {
+      const list = document.getElementById('notebookList');
+      list.innerHTML = '';
+      state.notebooks.forEach(nb => {
+        const div = document.createElement('div');
+        div.className = 'nb-card' + (nb.id === state.activeNotebookId ? ' active' : '');
+        div.innerHTML = `<span>📓 ${nb.title}</span><small>${nb.pages.length} pág</small>`;
+        div.onclick = () => {
+          saveCurrentPageContent();
+          state.activeNotebookId = nb.id;
+          saveState();
+          renderAll();
+        };
+        list.appendChild(div);
+      });
+    }
+
+    function saveCurrentPageContent() {
+      const page = getActivePage();
+      page.title = document.getElementById('pageTitleInput').value;
+      page.date = document.getElementById('pageDateInput').value;
+      page.html = editorArea.innerHTML;
+      saveState();
+    }
+
+    // Floating Items (Post-its, Stickers, Photos)
+    function renderItems() {
+      itemsLayer.innerHTML = '';
+      const page = getActivePage();
+      (page.items || []).forEach((item, index) => {
+        const el = document.createElement('div');
+        el.className = 'floating-item';
+        el.style.left = item.x + 'px';
+        el.style.top = item.y + 'px';
+
+        const del = document.createElement('button');
+        del.className = 'del-item';
+        del.textContent = '✕';
+        del.onclick = (e) => {
+          e.stopPropagation();
+          page.items.splice(index, 1);
+          saveState();
+          renderItems();
+        };
+
+        if (item.type === 'postit') {
+          const box = document.createElement('div');
+          box.className = `postit ${item.shape}`;
+          box.style.background = item.color;
+          const txt = document.createElement('div');
+          txt.className = 'postit-content';
+          txt.contentEditable = true;
+          txt.innerText = item.text || 'Nota rápida...';
+          txt.oninput = () => {
+            item.text = txt.innerText;
+            saveState();
+          };
+          box.appendChild(txt);
+          el.appendChild(box);
+        } else if (item.type === 'sticker') {
+          const sp = document.createElement('div');
+          sp.style.fontSize = '48px';
+          sp.style.lineHeight = '1';
+          sp.textContent = item.emoji;
+          el.appendChild(sp);
+        } else if (item.type === 'photo') {
+          const pol = document.createElement('div');
+          pol.className = 'polaroid';
+          const im = document.createElement('img');
+          im.src = item.src;
+          pol.appendChild(im);
+          el.appendChild(pol);
+        }
+
+        el.appendChild(del);
+        makeDraggable(el, item);
+        itemsLayer.appendChild(el);
+      });
+    }
+
+    function makeDraggable(el, item) {
+      let startX, startY, origX, origY;
+      el.addEventListener('pointerdown', (e) => {
+        if (e.target.isContentEditable || e.target.classList.contains('del-item')) return;
+        el.classList.add('selected');
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = item.x;
+        origY = item.y;
+        el.setPointerCapture(e.pointerId);
+
+        const onMove = (ev) => {
+          item.x = Math.max(0, origX + (ev.clientX - startX));
+          item.y = Math.max(0, origY + (ev.clientY - startY));
+          el.style.left = item.x + 'px';
+          el.style.top = item.y + 'px';
+        };
+        const onUp = () => {
+          el.removeEventListener('pointerpointermove', onMove);
+          el.removeEventListener('pointermove', onMove);
+          el.removeEventListener('pointerup', onUp);
+          saveState();
+        };
+        el.addEventListener('pointermove', onMove);
+        el.addEventListener('pointerup', onUp);
+      });
+    }
+
+    // Stylus / Drawing Logic
+    let drawMode = 'text'; // 'text' | 'pen' | 'highlighter' | 'eraser'
+    let isDrawing = false;
+
+    function setToolMode(mode) {
+      drawMode = mode;
+      ['modeTextBtn', 'modePenBtn', 'modeHighlighterBtn', 'modeEraserBtn'].forEach(id => {
+        document.getElementById(id).classList.remove('active');
+      });
+      if (mode === 'text') {
+        document.getElementById('modeTextBtn').classList.add('active');
+        drawCanvas.classList.remove('drawing-active');
+      } else {
+        drawCanvas.classList.add('drawing-active');
+        if (mode === 'pen') document.getElementById('modePenBtn').classList.add('active');
+        if (mode === 'highlighter') document.getElementById('modeHighlighterBtn').classList.add('active');
+        if (mode === 'eraser') document.getElementById('modeEraserBtn').classList.add('active');
+      }
+    }
+
+    document.getElementById('modeTextBtn').onclick = () => setToolMode('text');
+    document.getElementById('modePenBtn').onclick = () => setToolMode('pen');
+    document.getElementById('modeHighlighterBtn').onclick = () => setToolMode('highlighter');
+    document.getElementById('modeEraserBtn').onclick = () => setToolMode('eraser');
+
+    drawCanvas.addEventListener('pointerdown', (e) => {
+      if (drawMode === 'text') return;
+      isDrawing = true;
+      const rect = drawCanvas.getBoundingClientRect();
+      ctx.beginPath();
+      ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+    });
+
+    drawCanvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing) return;
+      const rect = drawCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (drawMode === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = 22;
+      } else if (drawMode === 'highlighter') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = document.getElementById('penColorPicker').value + '55';
+        ctx.lineWidth = 16;
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = document.getElementById('penColorPicker').value;
+        ctx.lineWidth = 2.6;
+      }
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDrawing) return;
+      isDrawing = false;
+      ctx.globalCompositeOperation = 'source-over';
+      getActivePage().drawing = drawCanvas.toDataURL('image/png');
+      saveState();
+    });
+
+    document.getElementById('clearInkBtn').onclick = () => {
+      ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      getActivePage().drawing = '';
+      saveState();
+    };
+
+    // Font & Formatting Controls
+    document.getElementById('fontFamilySelect').onchange = (e) => {
+      editorArea.style.fontFamily = e.target.value;
+    };
+    document.getElementById('fontSizeSelect').onchange = (e) => {
+      editorArea.style.fontSize = e.target.value;
+    };
+    document.getElementById('textColorPicker').oninput = (e) => {
+      document.execCommand('foreColor', false, e.target.value);
+    };
+
+    document.getElementById('addFontBtn').onclick = () => document.getElementById('fontFileInput').click();
+    document.getElementById('fontFileInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const fontName = file.name.replace(/\.[^/.]+$/, '');
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const dataUrl = ev.target.result;
+        const face = new FontFace(fontName, `url(${dataUrl})`);
+        await face.load();
+        document.fonts.add(face);
+        state.customFonts.push({ name: fontName, dataUrl });
+        saveState();
+        const opt = document.createElement('option');
+        opt.value = `'${fontName}', sans-serif`;
+        opt.textContent = fontName;
+        opt.selected = true;
+        document.getElementById('fontFamilySelect').appendChild(opt);
+        editorArea.style.fontFamily = opt.value;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // Modals & Actions
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // Populate Themes Modal
+    const themeGrid = document.getElementById('themeOptionsGrid');
+    THEMES.forEach(t => {
+      const tile = document.createElement('div');
+      tile.className = 'option-tile';
+      tile.innerHTML = `<div style="font-size:24px;margin-bottom:4px;">${t.badge}</div><div>${t.name}</div>`;
+      tile.onclick = () => {
+        getActivePage().theme = t.id;
+        saveState();
+        renderAll();
+        closeModal('themesModal');
+      };
+      themeGrid.appendChild(tile);
+    });
+
+    // Populate Stickers Modal
+    const stickersGrid = document.getElementById('stickersGrid');
+    STICKERS.forEach(emoji => {
+      const btn = document.createElement('button');
+      btn.className = 'sticker-btn';
+      btn.textContent = emoji;
+      btn.onclick = () => {
+        getActivePage().items.push({ type: 'sticker', emoji, x: 140, y: 160 });
+        saveState();
+        renderItems();
+        closeModal('stickersModal');
+      };
+      stickersGrid.appendChild(btn);
+    });
+
+    function addPostit(shape) {
+      const color = document.getElementById('postitColorPicker').value;
+      getActivePage().items.push({
+        type: 'postit',
+        shape,
+        color,
+        text: 'Escreva aqui...',
+        x: 130,
+        y: 140
+      });
+      saveState();
+      renderItems();
+      closeModal('postitModal');
+    }
+
+    document.getElementById('openThemesBtn').onclick = () => openModal('themesModal');
+    document.getElementById('openPostitBtn').onclick = () => openModal('postitModal');
+    document.getElementById('openStickerBtn').onclick = () => openModal('stickersModal');
+
+    // Photos
+    document.getElementById('addPhotoBtn').onclick = () => document.getElementById('photoInput').click();
+    document.getElementById('photoInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        getActivePage().items.push({ type: 'photo', src: ev.target.result, x: 150, y: 180 });
+        saveState();
+        renderItems();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // Cover & Shelf Controls
+    document.getElementById('toggleShelfBtn').onclick = () => {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+    };
+    document.getElementById('toggleCoverBtn').onclick = () => {
+      document.getElementById('coverView').classList.toggle('visible');
+    };
+    document.getElementById('openNotebookBtn').onclick = () => {
+      document.getElementById('coverView').classList.remove('visible');
+    };
+    document.getElementById('coverTitleInput').oninput = (e) => {
+      getActiveNotebook().title = e.target.value;
+      saveState();
+      renderNotebookList();
+    };
+    document.getElementById('coverColorPicker').oninput = (e) => {
+      getActiveNotebook().coverColor = e.target.value;
+      document.getElementById('coverView').style.background = `linear-gradient(145deg, ${e.target.value}, #2d1644)`;
+      saveState();
+    };
+
+    // Page Navigation & Creation
+    document.getElementById('prevPageBtn').onclick = () => {
+      const nb = getActiveNotebook();
+      if (nb.activePageIndex > 0) {
+        saveCurrentPageContent();
+        nb.activePageIndex--;
+        saveState();
+        renderAll();
+      }
+    };
+    document.getElementById('nextPageBtn').onclick = () => {
+      const nb = getActiveNotebook();
+      if (nb.activePageIndex < nb.pages.length - 1) {
+        saveCurrentPageContent();
+        nb.activePageIndex++;
+        saveState();
+        renderAll();
+      }
+    };
+    document.getElementById('newPageBtn').onclick = () => {
+      saveCurrentPageContent();
+      const nb = getActiveNotebook();
+      nb.pages.push({
+        title: `Página ${nb.pages.length + 1}`,
+        date: new Date().toLocaleDateString('pt-BR'),
+        theme: getActivePage().theme,
+        html: '',
+        drawing: '',
+        items: []
+      });
+      nb.activePageIndex = nb.pages.length - 1;
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById('newNotebookBtn').onclick = () => {
+      saveCurrentPageContent();
+      const id = 'nb-' + Date.now();
+      state.notebooks.push({
+        id,
+        title: `Caderno ${state.notebooks.length + 1}`,
+        coverColor: '#7b3fa0',
+        activePageIndex: 0,
+        pages: [{
+          title: 'Primeira Folha',
+          date: new Date().toLocaleDateString('pt-BR'),
+          theme: 'theme-lavender',
+          html: '',
+          drawing: '',
+          items: []
+        }]
+      });
+      state.activeNotebookId = id;
+      saveState();
+      renderAll();
+    };
+
+    // Backup Export / Import
+    document.getElementById('exportBackupBtn').onclick = () => {
+      saveCurrentPageContent();
+      const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'backup-meu-caderno-magico.json';
+      a.click();
+    };
+    document.getElementById('importBackupBtn').onclick = () => document.getElementById('backupFileInput').click();
+    document.getElementById('backupFileInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          state = JSON.parse(ev.target.result);
+          saveState();
+          renderAll();
+          alert('Backup restaurado com sucesso!');
+        } catch (err) {
+          alert('Arquivo inválido.');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // Share Sheet Snapshot to Social Media
+    document.getElementById('shareBtn').onclick = async () => {
+      saveCurrentPageContent();
+      const rect = sheetContainer.getBoundingClientRect();
+      const out = document.createElement('canvas');
+      out.width = rect.width * 2;
+      out.height = rect.height * 2;
+      const octx = out.getContext('2d');
+      octx.scale(2, 2);
+
+      // Background
+      octx.fillStyle = getComputedStyle(sheetContainer).backgroundColor || '#fffdf9';
+      octx.fillRect(0, 0, rect.width, rect.height);
+
+      // Header text
+      octx.fillStyle = '#4b2373';
+      octx.font = 'bold 20px sans-serif';
+      octx.fillText(document.getElementById('pageTitleInput').value || 'Meu Caderno Mágico', 40, 42);
+
+      // Body text lines
+      octx.fillStyle = '#2d2238';
+      octx.font = '16px sans-serif';
+      const lines = editorArea.innerText.split('\n');
+      lines.forEach((line, idx) => {
+        octx.fillText(line, 40, 88 + idx * 28);
+      });
+
+      // Ink layer
+      octx.drawImage(drawCanvas, 0, 0, rect.width, rect.height);
+
+      out.toBlob(async (blob) => {
+        const file = new File([blob], 'minha-folha-caderno.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: 'Meu Caderno Mágico',
+            text: 'Confira a página do meu caderno digital!',
+            files: [file]
+          });
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'minha-folha-caderno.png';
+          a.click();
+        }
+      }, 'image/png');
+    };
+
+    // Auto-save listeners
+    editorArea.addEventListener('input', saveCurrentPageContent);
+    document.getElementById('pageTitleInput').addEventListener('input', saveCurrentPageContent);
+    document.getElementById('pageDateInput').addEventListener('input', saveCurrentPageContent);
+    window.addEventListener('resize', resizeCanvas);
+
+    // Initialize
+    restoreCustomFonts().then(renderAll);
+  </script>
+</body>
+</html>

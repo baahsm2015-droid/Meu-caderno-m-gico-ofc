@@ -1,0 +1,25 @@
+{
+  "name": "Meu Caderno Mágico",
+  "short_name": "Caderno Mágico",
+  "description": "Caderno digital realista offline com folhas decoradas, fontes personalizadas, post-its, adesivos e compartilhamento.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2d1644",
+  "theme_color": "#5b327a",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
