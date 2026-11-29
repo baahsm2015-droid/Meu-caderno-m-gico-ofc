@@ -429,7 +429,7 @@
       display: block;
     }
 
-    /* Cover View */
+    /* THEMED COVERS (Matching each sheet decoration!) */
     .cover-view {
       position: absolute;
       inset: 0;
@@ -438,27 +438,99 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 32px;
+      padding: 28px;
       text-align: center;
       color: #fff;
-      background: linear-gradient(145deg, #4b2373, #874cc4);
+      transition: all 0.3s ease;
+      overflow-y: auto;
     }
     .cover-view.visible { display: flex; }
-    .cover-frame {
-      border: 3px solid rgba(255, 223, 130, 0.75);
-      border-radius: 20px;
-      padding: 36px 28px;
-      width: 82%;
-      max-width: 440px;
-      background: rgba(255,255,255,0.08);
-      backdrop-filter: blur(4px);
+
+    .cover-lavender {
+      background: linear-gradient(145deg, #4b2373, #874cc4);
+      border: 10px solid #d4af37;
     }
-    .cover-icon {
-      width: 110px;
-      height: 110px;
+    .cover-lined {
+      background: linear-gradient(145deg, #1d3557, #457b9d);
+      border: 10px solid #a8dadc;
+    }
+    .cover-dotted {
+      background-color: #6b4c9a;
+      background-image: radial-gradient(rgba(255,255,255,0.25) 2px, transparent 2px);
+      background-size: 22px 22px;
+      border: 10px solid #e0aaff;
+    }
+    .cover-grid {
+      background-color: #2b5876;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border: 10px solid #90e0ef;
+    }
+    .cover-cornell {
+      background: linear-gradient(145deg, #2b2d42, #5c4d7d);
+      border: 10px solid #ffd166;
+    }
+    .cover-blank {
+      background: linear-gradient(145deg, #b5838d, #6d6875);
+      border: 10px solid #ffcdb2;
+    }
+    .cover-mickey {
+      background: linear-gradient(180deg, #1a1a1a 0%, #1a1a1a 52%, #d62828 52%, #b51717 100%);
+      border: 10px solid #fcbf49;
+    }
+    .cover-minnie {
+      background-color: #ff4d8d;
+      background-image: radial-gradient(#ffffff 6px, transparent 7px);
+      background-size: 46px 46px;
+      border: 10px solid #fff0f5;
+    }
+    .cover-harry {
+      background: radial-gradient(circle at center, #740001 0%, #3d0000 100%);
+      border: 12px double #d3a625;
+      box-shadow: inset 0 0 50px rgba(0,0,0,0.6);
+    }
+    .cover-kawaii {
+      background: linear-gradient(135deg, #ff9ebb 0%, #a0c4ff 50%, #bdb2ff 100%);
+      border: 10px dashed #ffffff;
+    }
+
+    .cover-frame {
+      border: 3px solid rgba(255, 255, 255, 0.78);
+      border-radius: 22px;
+      padding: 26px 24px;
+      width: 88%;
+      max-width: 450px;
+      background: rgba(25, 12, 38, 0.35);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+    }
+    .cover-emblem {
+      width: 96px;
+      height: 96px;
       border-radius: 24px;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.16);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      font-size: 52px;
+      overflow: hidden;
+    }
+    .cover-emblem img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .cover-theme-select {
+      background: rgba(255,255,255,0.95);
+      color: #2d2238;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
     }
 
     /* Divider Tabs on Right */
@@ -498,7 +570,7 @@
     .modal-card {
       background: #fff;
       border-radius: 18px;
-      max-width: 480px;
+      max-width: 500px;
       width: 100%;
       padding: 20px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.25);
@@ -507,7 +579,7 @@
     }
     .grid-options {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
       gap: 10px;
       margin-top: 12px;
     }
@@ -518,10 +590,12 @@
       text-align: center;
       cursor: pointer;
       font-size: 13px;
+      transition: all 0.15s ease;
     }
     .option-tile:hover {
       background: var(--primary-light);
       border-color: var(--primary);
+      transform: translateY(-2px);
     }
     .sticker-btn {
       font-size: 28px;
@@ -549,7 +623,7 @@
     <div class="toolbar-group">
       <button id="toggleShelfBtn" title="Estante de Cadernos">📚 Cadernos</button>
       <button id="toggleCoverBtn" title="Ver Capa / Folha">📕 Capa</button>
-      <button id="openThemesBtn" title="Temas de Folhas">🎨 Folhas</button>
+      <button id="openThemesBtn" title="Temas de Folhas e Capas">🎨 Folhas & Capa</button>
       <button id="openPostitBtn" title="Colar Post-it">🗒️ Post-it</button>
       <button id="openStickerBtn" title="Adesivos e Símbolos">🦋 Adesivos</button>
       <button id="addPhotoBtn" title="Adicionar Foto">🖼️ Foto</button>
@@ -631,16 +705,25 @@
         <!-- Physical Sheet -->
         <div class="sheet theme-lavender" id="sheetContainer">
           <!-- Cover Overlay -->
-          <div class="cover-view" id="coverView">
+          <div class="cover-view cover-lavender" id="coverView">
             <div class="cover-frame">
-              <img src="./icons/icon-512.png" alt="Capa Borboleta" class="cover-icon" />
-              <input id="coverTitleInput" value="Meu Caderno Mágico" style="background:transparent;border:none;border-bottom:2px solid rgba(255,255,255,0.5);color:#fff;font-size:24px;font-weight:700;text-align:center;width:100%;outline:none;margin-bottom:12px;" />
-              <p style="font-size:13px;opacity:0.9;margin:0 0 18px;">Toque abaixo para abrir as folhas</p>
-              <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:16px;">
-                <label style="font-size:12px;">Cor da Capa:</label>
-                <input type="color" id="coverColorPicker" value="#5b327a" />
+              <div class="cover-emblem" id="coverEmblem">
+                <img src="./icons/icon-512.png" alt="Capa Borboleta" />
               </div>
-              <button id="openNotebookBtn" class="btn-primary" style="padding:10px 22px;font-size:15px;">Abrir Caderno ✨</button>
+              <input id="coverTitleInput" value="Meu Caderno Mágico" style="background:transparent;border:none;border-bottom:2px solid rgba(255,255,255,0.6);color:#fff;font-size:23px;font-weight:700;text-align:center;width:100%;outline:none;margin-bottom:14px;" />
+
+              <div style="display:flex;flex-direction:column;gap:8px;align-items:center;margin-bottom:16px;">
+                <label style="font-size:12px;opacity:0.95;">Estilo da Capa (combinando com as folhas):</label>
+                <select id="coverThemeSelect" class="cover-theme-select"></select>
+              </div>
+
+              <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:16px;flex-wrap:wrap;">
+                <label style="font-size:12px;">Cor Personalizada:</label>
+                <input type="color" id="coverColorPicker" value="#5b327a" title="Cor personalizada" />
+                <button id="resetCoverThemeBtn" style="font-size:12px;padding:4px 8px;">Restaurar Arte</button>
+              </div>
+
+              <button id="openNotebookBtn" class="btn-primary" style="padding:10px 24px;font-size:15px;">Abrir Caderno ✨</button>
             </div>
           </div>
 
@@ -669,13 +752,17 @@
     </main>
   </div>
 
-  <!-- MODAL: FOLHAS DECORADAS -->
+  <!-- MODAL: FOLHAS & CAPAS DECORADAS -->
   <div class="modal-backdrop" id="themesModal">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;">Escolha o Estilo da Folha</h3>
+        <h3 style="margin:0;">Decoração das Folhas & Capa</h3>
         <button onclick="closeModal('themesModal')">✕</button>
       </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;background:#f7f2fc;padding:8px 12px;border-radius:10px;cursor:pointer;">
+        <input type="checkbox" id="syncCoverWithSheet" checked />
+        <span>Aplicar automaticamente a capa combinando com a folha escolhida</span>
+      </label>
       <div class="grid-options" id="themeOptionsGrid"></div>
     </div>
   </div>
@@ -745,18 +832,18 @@
       spine.appendChild(r);
     }
 
-    // Themes Catalog
+    // Themes Catalog (Sheets + Matching Covers)
     const THEMES = [
-      { id: 'theme-lavender', name: 'Borboletas & Lavanda', badge: '🦋✨' },
-      { id: 'theme-lined', name: 'Pautada Clássica', badge: '📝' },
-      { id: 'theme-dotted', name: 'Pontilhada Bullet', badge: '🌸' },
-      { id: 'theme-grid', name: 'Quadriculada', badge: '📐' },
-      { id: 'theme-cornell', name: 'Método Cornell', badge: '🎓' },
-      { id: 'theme-blank', name: 'Folha Lisa', badge: '🤍' },
-      { id: 'theme-mickey', name: 'Clássico Ratinho', badge: '🐭❤️' },
-      { id: 'theme-minnie', name: 'Ratinha Poá Rosa', badge: '🎀💕' },
-      { id: 'theme-harry', name: 'Mundo Mágico', badge: '⚡🦉🪄' },
-      { id: 'theme-kawaii', name: 'Kawaii Pastel', badge: '🍓🌈' }
+      { id: 'theme-lavender', coverClass: 'cover-lavender', name: 'Borboletas & Lavanda', badge: '🦋✨', useIcon: true },
+      { id: 'theme-mickey', coverClass: 'cover-mickey', name: 'Clássico Ratinho (Mickey)', badge: '🐭❤️', coverIcon: '🐭' },
+      { id: 'theme-minnie', coverClass: 'cover-minnie', name: 'Ratinha Poá (Minnie)', badge: '🎀💕', coverIcon: '🎀' },
+      { id: 'theme-harry', coverClass: 'cover-harry', name: 'Mundo Mágico (Harry Potter)', badge: '⚡🦉🪄', coverIcon: '⚡' },
+      { id: 'theme-kawaii', coverClass: 'cover-kawaii', name: 'Kawaii Pastel', badge: '🍓🌈', coverIcon: '🍓' },
+      { id: 'theme-lined', coverClass: 'cover-lined', name: 'Pautada Clássica', badge: '📝', coverIcon: '📘' },
+      { id: 'theme-dotted', coverClass: 'cover-dotted', name: 'Pontilhada Bullet', badge: '🌸', coverIcon: '🌸' },
+      { id: 'theme-grid', coverClass: 'cover-grid', name: 'Quadriculada', badge: '📐', coverIcon: '📐' },
+      { id: 'theme-cornell', coverClass: 'cover-cornell', name: 'Método Cornell', badge: '🎓', coverIcon: '🎓' },
+      { id: 'theme-blank', coverClass: 'cover-blank', name: 'Folha Lisa', badge: '🤍', coverIcon: '✨' }
     ];
 
     const STICKERS = [
@@ -766,7 +853,7 @@
     ];
 
     // State Management
-    const STORAGE_KEY = 'meu_caderno_magico_v1';
+    const STORAGE_KEY = 'meu_caderno_magico_v2';
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
       activeNotebookId: 'nb-1',
       customFonts: [],
@@ -774,14 +861,15 @@
         {
           id: 'nb-1',
           title: 'Meu Caderno Mágico',
-          coverColor: '#5b327a',
+          coverTheme: 'theme-lavender',
+          customCoverColor: '',
           activePageIndex: 0,
           pages: [
             {
               title: 'Minhas Anotações',
               date: new Date().toLocaleDateString('pt-BR'),
               theme: 'theme-lavender',
-              html: 'Bem-vinda ao seu caderno digital offline! ✨<br>Você pode escrever aqui, colar post-its, adicionar fontes e desenhar com a caneta.',
+              html: 'Bem-vinda ao seu caderno digital offline! ✨<br>Você pode escrever aqui, escolher capas e folhas temáticas (Mickey, Minnie, Harry Potter, Lavanda), colar post-its e desenhar.',
               drawing: '',
               items: []
             }
@@ -819,6 +907,30 @@
       }
     }
 
+    // Render Cover Appearance
+    function renderCover(nb) {
+      const coverView = document.getElementById('coverView');
+      const isVisible = coverView.classList.contains('visible');
+      const themeObj = THEMES.find(t => t.id === (nb.coverTheme || 'theme-lavender')) || THEMES[0];
+
+      coverView.className = 'cover-view ' + themeObj.coverClass + (isVisible ? ' visible' : '');
+      if (nb.customCoverColor) {
+        coverView.style.background = `linear-gradient(145deg, ${nb.customCoverColor}, #1f112e)`;
+      } else {
+        coverView.style.background = '';
+      }
+
+      const emblem = document.getElementById('coverEmblem');
+      if (themeObj.useIcon) {
+        emblem.innerHTML = `<img src="./icons/icon-512.png" alt="Borboleta" />`;
+      } else {
+        emblem.textContent = themeObj.coverIcon || '🦋';
+      }
+
+      document.getElementById('coverTitleInput').value = nb.title;
+      document.getElementById('coverThemeSelect').value = themeObj.id;
+    }
+
     // Render UI
     const editorArea = document.getElementById('editorArea');
     const sheetContainer = document.getElementById('sheetContainer');
@@ -848,9 +960,7 @@
       const page = getActivePage();
 
       // Cover
-      document.getElementById('coverTitleInput').value = nb.title;
-      document.getElementById('coverColorPicker').value = nb.coverColor;
-      document.getElementById('coverView').style.background = `linear-gradient(145deg, ${nb.coverColor}, #2d1644)`;
+      renderCover(nb);
 
       // Sheet Theme
       sheetContainer.className = 'sheet ' + (page.theme || 'theme-lavender');
@@ -893,9 +1003,11 @@
       const list = document.getElementById('notebookList');
       list.innerHTML = '';
       state.notebooks.forEach(nb => {
+        const tObj = THEMES.find(t => t.id === nb.coverTheme) || THEMES[0];
+        const icon = tObj.useIcon ? '🦋' : (tObj.coverIcon || '📓');
         const div = document.createElement('div');
         div.className = 'nb-card' + (nb.id === state.activeNotebookId ? ' active' : '');
-        div.innerHTML = `<span>📓 ${nb.title}</span><small>${nb.pages.length} pág</small>`;
+        div.innerHTML = `<span>${icon} ${nb.title}</span><small>${nb.pages.length} pág</small>`;
         div.onclick = () => {
           saveCurrentPageContent();
           state.activeNotebookId = nb.id;
@@ -987,7 +1099,6 @@
           el.style.top = item.y + 'px';
         };
         const onUp = () => {
-          el.removeEventListener('pointerpointermove', onMove);
           el.removeEventListener('pointermove', onMove);
           el.removeEventListener('pointerup', onUp);
           saveState();
@@ -998,7 +1109,7 @@
     }
 
     // Stylus / Drawing Logic
-    let drawMode = 'text'; // 'text' | 'pen' | 'highlighter' | 'eraser'
+    let drawMode = 'text';
     let isDrawing = false;
 
     function setToolMode(mode) {
@@ -1106,20 +1217,55 @@
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    // Populate Themes Modal
+    // Populate Themes Modal & Cover Dropdown
     const themeGrid = document.getElementById('themeOptionsGrid');
+    const coverThemeSelect = document.getElementById('coverThemeSelect');
     THEMES.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.textContent = `Capa ${t.name}`;
+      coverThemeSelect.appendChild(opt);
+
       const tile = document.createElement('div');
       tile.className = 'option-tile';
       tile.innerHTML = `<div style="font-size:24px;margin-bottom:4px;">${t.badge}</div><div>${t.name}</div>`;
       tile.onclick = () => {
         getActivePage().theme = t.id;
+        if (document.getElementById('syncCoverWithSheet').checked) {
+          const nb = getActiveNotebook();
+          nb.coverTheme = t.id;
+          nb.customCoverColor = '';
+        }
         saveState();
         renderAll();
         closeModal('themesModal');
       };
       themeGrid.appendChild(tile);
     });
+
+    // Cover Theme Selector & Color Controls
+    coverThemeSelect.onchange = (e) => {
+      const nb = getActiveNotebook();
+      nb.coverTheme = e.target.value;
+      nb.customCoverColor = '';
+      saveState();
+      renderCover(nb);
+      renderNotebookList();
+    };
+
+    document.getElementById('coverColorPicker').oninput = (e) => {
+      const nb = getActiveNotebook();
+      nb.customCoverColor = e.target.value;
+      saveState();
+      renderCover(nb);
+    };
+
+    document.getElementById('resetCoverThemeBtn').onclick = () => {
+      const nb = getActiveNotebook();
+      nb.customCoverColor = '';
+      saveState();
+      renderCover(nb);
+    };
 
     // Populate Stickers Modal
     const stickersGrid = document.getElementById('stickersGrid');
@@ -1184,11 +1330,6 @@
       saveState();
       renderNotebookList();
     };
-    document.getElementById('coverColorPicker').oninput = (e) => {
-      getActiveNotebook().coverColor = e.target.value;
-      document.getElementById('coverView').style.background = `linear-gradient(145deg, ${e.target.value}, #2d1644)`;
-      saveState();
-    };
 
     // Page Navigation & Creation
     document.getElementById('prevPageBtn').onclick = () => {
@@ -1231,7 +1372,8 @@
       state.notebooks.push({
         id,
         title: `Caderno ${state.notebooks.length + 1}`,
-        coverColor: '#7b3fa0',
+        coverTheme: 'theme-lavender',
+        customCoverColor: '',
         activePageIndex: 0,
         pages: [{
           title: 'Primeira Folha',
@@ -1284,16 +1426,13 @@
       const octx = out.getContext('2d');
       octx.scale(2, 2);
 
-      // Background
       octx.fillStyle = getComputedStyle(sheetContainer).backgroundColor || '#fffdf9';
       octx.fillRect(0, 0, rect.width, rect.height);
 
-      // Header text
       octx.fillStyle = '#4b2373';
       octx.font = 'bold 20px sans-serif';
       octx.fillText(document.getElementById('pageTitleInput').value || 'Meu Caderno Mágico', 40, 42);
 
-      // Body text lines
       octx.fillStyle = '#2d2238';
       octx.font = '16px sans-serif';
       const lines = editorArea.innerText.split('\n');
@@ -1301,7 +1440,6 @@
         octx.fillText(line, 40, 88 + idx * 28);
       });
 
-      // Ink layer
       octx.drawImage(drawCanvas, 0, 0, rect.width, rect.height);
 
       out.toBlob(async (blob) => {

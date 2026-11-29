@@ -1,7 +1,7 @@
 {
   "name": "Meu Caderno Mágico",
   "short_name": "Caderno Mágico",
-  "description": "Caderno digital realista offline com folhas decoradas, fontes personalizadas, post-its, adesivos e compartilhamento.",
+  "description": "Caderno digital realista offline com capas e folhas decoradas, fontes personalizadas, post-its, adesivos e compartilhamento.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
