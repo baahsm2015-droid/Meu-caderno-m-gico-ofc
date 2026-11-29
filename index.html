@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" translate="no">
 <head>
   <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Meu Caderno Mágico</title>
   <meta name="theme-color" content="#5b327a" />
@@ -429,7 +430,7 @@
       display: block;
     }
 
-    /* THEMED COVERS (Matching each sheet decoration!) */
+    /* THEMED COVERS */
     .cover-view {
       position: absolute;
       inset: 0;
@@ -804,7 +805,7 @@
     // Register Service Worker for Offline GitHub Pages PWA
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
       });
     }
 
@@ -853,7 +854,7 @@
     ];
 
     // State Management
-    const STORAGE_KEY = 'meu_caderno_magico_v2';
+    const STORAGE_KEY = 'meu_caderno_magico_v3';
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
       activeNotebookId: 'nb-1',
       customFonts: [],
